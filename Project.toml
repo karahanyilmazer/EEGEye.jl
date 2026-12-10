@@ -3,5 +3,9 @@ uuid = "964a8d33-aa84-48eb-825a-cb0752b6ae72"
 authors = ["Karahan Yilmazer <yilmazerkarahan@gmail.com> and contributors"]
 version = "1.0.0-DEV"
 
+[deps]
+DataDeps = "124859b0-ceae-595e-8997-d05f6a7a8dfe"
+
 [compat]
+DataDeps = "0.7, 1"
 julia = "1.11"
