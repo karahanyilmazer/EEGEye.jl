@@ -1,0 +1,105 @@
+```@meta
+CurrentModule = EEGEye
+```
+
+# Getting started
+
+This page installs EEGEye.jl, loads the EEG Eye State dataset and shows what a recording
+contains.
+
+## Installation
+
+EEGEye.jl needs Julia 1.11 or newer. It is not in Julia's package registry, so install it
+from its repository:
+
+```julia
+using Pkg
+Pkg.add(url="https://github.com/karahanyilmazer/EEGEye.jl")
+```
+
+## Loading the dataset
+
+[`load_eye_state`](@ref) returns the recording as an [`EEGRecording`](@ref):
+
+```@example getting_started
+using EEGEye
+
+rec = load_eye_state()
+```
+
+The recording has 14,980 samples, of which 8,257 were recorded with the eyes open and
+6,723 with the eyes closed.
+
+The first call downloads the file (1.7 MB) from the
+[UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/264/eeg+eye+state).
+[DataDeps.jl](https://github.com/oxinabox/DataDeps.jl) shows the dataset's licence and
+asks before it downloads, checks the file against a stored checksum and keeps it, so
+later calls do not need a network connection. To skip the question, for example in a
+script that runs unattended, set an environment variable before the first call:
+
+```julia
+ENV["DATADEPS_ALWAYS_ACCEPT"] = "true"
+```
+
+If you already have the file, read it with [`read_eye_state`](@ref) instead. It reads the
+original `.arff` file from UCI, and a `.csv` file whose first line holds the column
+names:
+
+```julia
+rec = read_eye_state("path/to/EEG Eye State.arff")
+```
+
+## What a recording contains
+
+The signals are a matrix with one row per sample and one column per channel:
+
+```@example getting_started
+size(rec.data)
+```
+
+The columns follow the order of the channel names:
+
+```@example getting_started
+rec.channels
+```
+
+To get the signal of one channel, look up its column. These are the first five samples
+of the occipital channel O1, in the headset's raw units (µV):
+
+```@example getting_started
+o1 = rec.data[:, findfirst(==(:O1), rec.channels)]
+o1[1:5]
+```
+
+The values lie around 4,000 µV: the raw signals carry a large constant offset, which
+later processing steps have to remove.
+
+Each sample has a label, [`EYES_OPEN`](@ref) (`0`) or [`EYES_CLOSED`](@ref) (`1`). Count
+how often each occurs:
+
+```@example getting_started
+count(==(EYES_OPEN), rec.labels), count(==(EYES_CLOSED), rec.labels)
+```
+
+The file has no time stamps. The sampling rate is the headset's nominal 128 Hz
+([`EMOTIV_SAMPLE_RATE`](@ref)), which gives the duration of the recording in seconds:
+
+```@example getting_started
+length(rec.labels) / rec.fs
+```
+
+Both loading functions take the sampling rate as the keyword argument `fs` if you want
+to use another value.
+
+## Validation
+
+Both loading functions check the recording with [`validate_recording`](@ref) before they
+return it: the 14 channels must be present in the expected order, every label must be
+`0` or `1`, and every value must be finite. A recording that fails a check raises an
+error that states what was expected and what was found. Here every label is replaced
+with `2`:
+
+```@repl getting_started
+bad_labels = fill(2, length(rec.labels));
+validate_recording(EEGRecording(rec.data, rec.channels, rec.fs, bad_labels))
+```

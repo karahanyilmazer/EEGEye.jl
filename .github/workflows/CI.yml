@@ -61,6 +61,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DOCUMENTER_KEY: ${{ secrets.DOCUMENTER_KEY }}
+          # The Getting Started page downloads the dataset; accept without the prompt.
+          DATADEPS_ALWAYS_ACCEPT: true
       - name: Run doctests
         shell: julia --project=docs --color=yes {0}
         run: |
