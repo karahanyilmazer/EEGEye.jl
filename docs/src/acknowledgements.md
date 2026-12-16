@@ -28,5 +28,6 @@ course [Julia Programming for Machine Learning](https://juml-tub.github.io/julia
 following parts:
 
 - setting up the package from the course template;
-- the first version of the data loading and validation code (`src/types.jl`,
-  `src/io.jl`, `src/validation.jl`), its tests and this documentation (December 2026).
+- the first version of the data loading, validation and statistics code
+  (`src/types.jl`, `src/io.jl`, `src/validation.jl`, `src/stats.jl`), its tests and this
+  documentation (December 2026).

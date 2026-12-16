@@ -4,8 +4,8 @@ CurrentModule = EEGEye
 
 # Getting started
 
-This page installs EEGEye.jl, loads the EEG Eye State dataset and shows what a recording
-contains.
+This page installs EEGEye.jl, loads the EEG Eye State dataset, shows what a recording
+contains and computes its basic statistics.
 
 ## Installation
 
@@ -74,11 +74,10 @@ o1[1:5]
 The values lie around 4,000 µV: the raw signals carry a large constant offset, which
 later processing steps have to remove.
 
-Each sample has a label, [`EYES_OPEN`](@ref) (`0`) or [`EYES_CLOSED`](@ref) (`1`). Count
-how often each occurs:
+Each sample has a label, [`EYES_OPEN`](@ref) (`0`) or [`EYES_CLOSED`](@ref) (`1`):
 
 ```@example getting_started
-count(==(EYES_OPEN), rec.labels), count(==(EYES_CLOSED), rec.labels)
+rec.labels[186:191]
 ```
 
 The file has no time stamps. The sampling rate is the headset's nominal 128 Hz
@@ -90,6 +89,37 @@ length(rec.labels) / rec.fs
 
 Both loading functions take the sampling rate as the keyword argument `fs` if you want
 to use another value.
+
+## Basic statistics
+
+[`dataset_summary`](@ref) counts the samples with open and closed eyes and describes each
+channel:
+
+```@example getting_started
+summary = dataset_summary(rec)
+```
+
+In several channels the standard deviation (`std`) is far larger than the median absolute
+deviation (`mad`), and the maximum is far above the median. The recording contains a few
+extreme samples, which have to be handled before any further analysis.
+
+The numbers are also available as fields, for example the counts and the statistics of
+the first channel:
+
+```@example getting_started
+summary.n_open, summary.n_closed
+```
+
+```@example getting_started
+summary.channels[1]
+```
+
+[`label_segments`](@ref) lists the stretches of the recording in which the eye state stays
+the same:
+
+```@example getting_started
+segments = label_segments(rec)
+```
 
 ## Validation
 

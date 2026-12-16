@@ -15,9 +15,9 @@ group project of the course
 [Julia Programming for Machine Learning](https://juml-tub.github.io/julia-ml-course/) at
 TU Berlin (winter semester 2026/27).
 
-**Status:** the package currently downloads, reads and validates the dataset.
-Preprocessing, feature extraction, classification and evaluation are planned for the next
-versions.
+**Status:** the package currently downloads, reads and validates the dataset and computes
+basic statistics. Preprocessing, feature extraction, classification and evaluation are
+planned for the next versions.
 
 ## Installation
 
@@ -34,7 +34,7 @@ Pkg.add(url="https://github.com/karahanyilmazer/EEGEye.jl")
 ```julia
 using EEGEye
 rec = load_eye_state()  # downloads the dataset from UCI on first use
-count(==(EYES_OPEN), rec.labels), count(==(EYES_CLOSED), rec.labels)  # (8257, 6723)
+dataset_summary(rec)    # 8257 samples with open and 6723 with closed eyes
 ```
 
 The [Getting started](https://karahanyilmazer.github.io/EEGEye.jl/dev/getting_started/)

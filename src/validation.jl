@@ -25,14 +25,21 @@ ERROR: ArgumentError: expected one label per sample, found 3 samples and 2 label
 ```
 """
 function validate_recording(rec::EEGRecording)
-    # The messages below report 1-based sample numbers.
+    check_contents(rec)
+    check_channels(rec.channels)
+    return rec
+end
+
+# All checks except the one for the 14 Emotiv channels, for functions that also accept a
+# recording with other channels.
+function check_contents(rec)
+    # The error messages report 1-based sample numbers.
     Base.require_one_based_indexing(rec.data)
     check_dimensions(rec.data, rec.channels, rec.labels)
-    check_channels(rec.channels)
     check_sampling_rate(rec.fs)
     check_labels(rec.labels)
     check_finite(rec.data, rec.channels)
-    return rec
+    return nothing
 end
 
 function check_dimensions(data, channels, labels)
