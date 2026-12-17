@@ -4,3 +4,6 @@ EEGEye = "964a8d33-aa84-48eb-825a-cb0752b6ae72"
 
 [sources]
 EEGEye = {path = ".."}
+
+[compat]
+Documenter = "1.20.0"
