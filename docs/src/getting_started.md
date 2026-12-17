@@ -34,8 +34,12 @@ The first call downloads the file (1.7 MB) from the
 [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/264/eeg+eye+state).
 [DataDeps.jl](https://github.com/oxinabox/DataDeps.jl) shows the dataset's licence and
 asks before it downloads, checks the file against a stored checksum and keeps it, so
-later calls do not need a network connection. To skip the question, for example in a
-script that runs unattended, set an environment variable before the first call:
+later calls do not need a network connection.
+
+The question has to be answered in a terminal. In a Pluto notebook, or in a script that
+runs unattended, the first call therefore fails with an error about invalid input. To
+accept the download without being asked, set an environment variable before the first
+call:
 
 ```julia
 ENV["DATADEPS_ALWAYS_ACCEPT"] = "true"
