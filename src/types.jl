@@ -52,6 +52,10 @@ The constructor converts `fs` to `Float64` and `labels` to `Vector{Int8}`, and s
 [`validate_recording`](@ref) for that. [`read_eye_state`](@ref) and
 [`load_eye_state`](@ref) return recordings that are already validated.
 
+With [Plots.jl](https://docs.juliaplots.org/stable/) loaded, `plot(rec)` draws all
+channels below each other and shades the periods with closed eyes. The keyword argument
+`spacing` sets the distance between two channels in µV (default: 150).
+
 # Examples
 ```jldoctest
 julia> data = [4300.0 4010.0; 4310.0 4020.0; 4320.0 4030.0];
