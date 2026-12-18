@@ -35,14 +35,17 @@ end
     end
 
     @testset "shading of closed eyes" begin
-        shading, _ = recipe_output(rec)
-        @test shading.plotattributes[:seriestype] == :vspan
-        # Samples 2 and 3 are closed; each sample lasts 0.5 s.
-        @test only(shading.args) == [0.5, 1.5]
+        shading, _ = recipe_output(rec; spacing=100)
+        @test shading.plotattributes[:seriestype] == :shape
+        # Samples 2 and 3 are closed and each sample lasts 0.5 s, so one rectangle covers
+        # 0.5 to 1.5 s at the full height of the plot, -100 to 200.
+        @test shading.args == ([0.5, 1.5, 1.5, 0.5], [-100, -100, 200, 200])
 
+        # Two closed segments give two rectangles, separated by NaN.
         rec_two = EEGRecording(zeros(5, 1), [:O1], 1.0, [1, 0, 0, 1, 1])
-        shading, _ = recipe_output(rec_two)
-        @test only(shading.args) == [0.0, 1.0, 3.0, 5.0]
+        x, y = first(recipe_output(rec_two; spacing=10)).args
+        @test isequal(x, [0.0, 1.0, 1.0, 0.0, NaN, 3.0, 5.0, 5.0, 3.0])
+        @test isequal(y, [-10, -10, 10, 10, NaN, -10, -10, 10, 10])
     end
 
     @testset "no shading if the eyes are always open" begin

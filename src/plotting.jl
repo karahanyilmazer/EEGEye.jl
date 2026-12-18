@@ -24,15 +24,17 @@ const DEFAULT_CHANNEL_SPACING = 150
     ylims --> (-spacing, n_channels * spacing)
     yticks --> (baselines, string.(rec.channels))
 
-    edges = closed_edges(rec)
-    if !isempty(edges)
+    periods = closed_periods(rec)
+    if !isempty(periods)
+        # Rectangles of the height of the default limits rather than `vspan`, whose
+        # infinite height the Plotly backend of Plots.jl cannot draw.
         @series begin
-            seriestype := :vspan
+            seriestype := :shape
             seriescolor := :steelblue
             seriesalpha := 0.2
             linewidth := 0
             label := "eyes closed"
-            edges
+            rectangles(periods, -spacing, n_channels * spacing)
         end
     end
 
@@ -55,14 +57,23 @@ function stack_channels(data, baselines)
     return data .- median(data; dims=1) .+ transpose(baselines)
 end
 
-# Start and end time of each eyes-closed segment in seconds, as one flat vector
-# `[start1, end1, start2, end2, …]`, which is the format that Plots.jl expects.
-function closed_edges(rec)
-    edges = Float64[]
-    for segment in label_segments(rec)
-        if segment.label == EYES_CLOSED
-            push!(edges, (segment.start - 1) / rec.fs, segment.stop / rec.fs)
-        end
+# Start and end time in seconds of each eyes-closed segment. A segment ends when its last
+# sample does, one sampling interval after that sample starts.
+function closed_periods(rec)
+    return [
+        ((segment.start - 1) / rec.fs, segment.stop / rec.fs) for
+        segment in label_segments(rec) if segment.label == EYES_CLOSED
+    ]
+end
+
+# Corners of one rectangle per period, from `bottom` to `top`, as the x and y coordinates
+# that Plots.jl fills. `NaN` separates two rectangles.
+function rectangles(periods, bottom, top)
+    x, y = Float64[], Float64[]
+    for (start, stop) in periods
+        isempty(x) || (push!(x, NaN); push!(y, NaN))
+        append!(x, (start, stop, stop, start))
+        append!(y, (bottom, bottom, top, top))
     end
-    return edges
+    return x, y
 end

@@ -165,6 +165,18 @@ savefig("recording_detail.png"); nothing # hide
 
 ![The same plot for seconds 20 to 50](recording_detail.png)
 
+`plot` draws a fixed image. For a plot that you can zoom into and move around, switch
+Plots.jl to its Plotly backend first. The plot then opens in your web browser, or appears
+in a Pluto notebook:
+
+```julia
+plotly()
+plot(rec)
+```
+
+Plots.jl may warn that PlotlyBase is missing; the plot works without it. `gr()` switches
+back to the fixed images.
+
 ## Validation
 
 Both loading functions check the recording with [`validate_recording`](@ref) before they
