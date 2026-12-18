@@ -15,9 +15,9 @@ group project of the course
 [Julia Programming for Machine Learning](https://juml-tub.github.io/julia-ml-course/) at
 TU Berlin (winter semester 2026/27).
 
-**Status:** the package currently downloads, reads and validates the dataset and computes
-basic statistics. Preprocessing, feature extraction, classification and evaluation are
-planned for the next versions.
+**Status:** the package currently downloads, reads and validates the dataset, computes
+basic statistics and plots the recording. Preprocessing, feature extraction,
+classification and evaluation are planned for the next versions.
 
 ## Installation
 

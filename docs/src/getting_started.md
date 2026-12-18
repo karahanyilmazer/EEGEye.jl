@@ -5,7 +5,7 @@ CurrentModule = EEGEye
 # Getting started
 
 This page installs EEGEye.jl, loads the EEG Eye State dataset, shows what a recording
-contains and computes its basic statistics.
+contains, computes its basic statistics and plots it.
 
 ## Installation
 
@@ -124,6 +124,58 @@ the same:
 ```@example getting_started
 segments = label_segments(rec)
 ```
+
+## Plotting
+
+EEGEye.jl tells [Plots.jl](https://docs.juliaplots.org/stable/) how to draw a recording,
+but does not install it. Add Plots.jl to your environment once:
+
+```julia
+using Pkg
+Pkg.add("Plots")
+```
+
+Then pass the recording to `plot`:
+
+```@setup getting_started
+ENV["GKSwstype"] = "100"  # draw without opening a window
+```
+
+```@example getting_started
+using Plots
+plot(rec)
+savefig("recording.png"); nothing # hide
+```
+
+![The 14 channels below each other, with the periods of closed eyes shaded](recording.png)
+
+Each line is one channel, shifted so that its median lies at the channel's name. The
+shaded periods are those with closed eyes. The few extreme samples run out of the frame
+as vertical lines, because the limits of the axis do not depend on them. The data itself
+is not changed.
+
+`spacing` sets the distance between two channels in µV, and the usual keyword arguments of
+Plots.jl work too. This shows 30 seconds, with the channels further apart so that large
+deflections do not reach into the next channel:
+
+```@example getting_started
+plot(rec; spacing=250, xlims=(20, 50), title="Seconds 20 to 50")
+savefig("recording_detail.png"); nothing # hide
+```
+
+![The same plot for seconds 20 to 50](recording_detail.png)
+
+`plot` draws a fixed image. For a plot that you can zoom into and move around, switch
+Plots.jl to its Plotly backend first. The plot then opens in your web browser, or appears
+in a Pluto notebook:
+
+```julia
+plotly()
+plot(rec)
+```
+
+Plots.jl may warn that PlotlyBase is missing; the plot works without it. `gr()` switches
+back to the fixed images.
 
 ## Validation
 

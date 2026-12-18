@@ -7,4 +7,5 @@ using Test
     include("test_validation.jl")
     include("test_io.jl")
     include("test_stats.jl")
+    include("test_plotting.jl")
 end
