@@ -77,3 +77,54 @@ function rectangles(periods, bottom, top)
     end
     return x, y
 end
+
+# Default first and last frequency in Hz of a plot of spectra. It covers the usual EEG
+# bands; below 1 Hz slow drifts dominate.
+const DEFAULT_FREQ_RANGE = (1, 40)
+
+# Plot recipe for spectra: `plot(eye_state_spectra(rec))` draws one panel per channel.
+@recipe function f(spectra::EyeStateSpectra; freq_range=DEFAULT_FREQ_RANGE)
+    shown = shown_frequencies(spectra.freqs, freq_range)
+    n_channels = length(spectra.channels)
+
+    layout --> n_channels
+    size --> (1000, 800)
+    yscale --> :log10
+    # The same axes in all panels, so that the channels can be compared.
+    link --> :all
+    titlefontsize --> 10
+    guidefontsize --> 8
+
+    states = (
+        (spectra.open, "eyes open", :darkorange),
+        (spectra.closed, "eyes closed", :steelblue),
+    )
+    for (panel, channel) in pairs(spectra.channels), (density, name, color) in states
+        @series begin
+            subplot := panel
+            title --> string(channel)
+            xguide --> "Frequency (Hz)"
+            yguide --> "Power (µV²/Hz)"
+            seriescolor --> color
+            # One legend is enough, because the colours are the same in all panels.
+            label := panel == 1 ? name : ""
+            spectra.freqs[shown], density[shown, panel]
+        end
+    end
+end
+
+# Which of the frequencies `freqs` lie in `freq_range`. Zero is refused if it is the lower
+# end, because the mean of each window was removed, which leaves no meaningful power there.
+function shown_frequencies(freqs, freq_range)
+    lowest, highest = freq_range
+    shown = findall(freq -> lowest <= freq <= highest, freqs)
+    if !(lowest > 0) || length(shown) < 2
+        throw(
+            ArgumentError(
+                "expected a frequency range above 0 Hz that contains at least two of the " *
+                "spectrum's frequencies, found $freq_range",
+            ),
+        )
+    end
+    return shown
+end
