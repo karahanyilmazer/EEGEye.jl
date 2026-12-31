@@ -14,9 +14,10 @@ Turkey.
 
 - [DataDeps.jl](https://github.com/oxinabox/DataDeps.jl) downloads the dataset and
   checks its checksum.
+- [DSP.jl](https://github.com/JuliaDSP/DSP.jl) computes the spectrum of each window.
 - [RecipesBase.jl](https://github.com/JuliaPlots/Plots.jl/tree/v2/RecipesBase) describes
-  how [Plots.jl](https://github.com/JuliaPlots/Plots.jl) draws a recording. Plots.jl itself
-  is only used in this documentation.
+  how [Plots.jl](https://github.com/JuliaPlots/Plots.jl) draws recordings and spectra.
+  Plots.jl itself is only used in this documentation.
 - [Documenter.jl](https://github.com/JuliaDocs/Documenter.jl) builds this documentation.
 - [Aqua.jl](https://github.com/JuliaTesting/Aqua.jl) checks the package for common
   quality problems in the tests.
@@ -34,4 +35,6 @@ following parts:
 - the first version of the data loading, validation and statistics code
   (`src/types.jl`, `src/io.jl`, `src/validation.jl`, `src/stats.jl`), its tests and this
   documentation (December 2026);
-- the plot recipe for recordings (`src/plotting.jl`) and its tests (December 2026).
+- the plot recipe for recordings (`src/plotting.jl`) and its tests (December 2026);
+- the repair of glitches (`src/preprocessing.jl`), the spectra (`src/spectrum.jl`) with
+  their plot recipe, and their tests (December 2026).

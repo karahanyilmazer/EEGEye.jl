@@ -16,8 +16,9 @@ group project of the course
 TU Berlin (winter semester 2026/27).
 
 **Status:** the package currently downloads, reads and validates the dataset, computes
-basic statistics and plots the recording. Preprocessing, feature extraction,
-classification and evaluation are planned for the next versions.
+basic statistics, repairs glitches, compares the spectra with open and closed eyes, and
+plots the recording and the spectra. Filters, feature extraction, classification and
+evaluation are planned for the next versions.
 
 ## Installation
 

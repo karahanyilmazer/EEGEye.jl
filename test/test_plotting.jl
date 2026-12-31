@@ -3,18 +3,18 @@ using RecipesBase: RecipesBase
 using Test
 
 # Recipes ask this function which keyword arguments are plot attributes. Plots.jl defines
-# it, so these tests, which do not load Plots.jl, need a stand-in: `spacing` is the only
-# keyword argument that belongs to our recipe.
-RecipesBase.is_key_supported(key::Symbol) = key != :spacing
+# it, so these tests, which do not load Plots.jl, need a stand-in: `spacing` and
+# `freq_range` are the only keyword arguments that belong to our recipes.
+RecipesBase.is_key_supported(key::Symbol) = key ∉ (:spacing, :freq_range)
 
-# What Plots.jl receives for `plot(rec; kwargs...)`: one entry per group of lines or
+# What Plots.jl receives for `plot(object; kwargs...)`: one entry per group of lines or
 # shapes, each with its data (`args`) and its settings (`plotattributes`). This tests the
 # recipe without loading Plots.jl.
-function recipe_output(rec; kwargs...)
-    return RecipesBase.apply_recipe(Dict{Symbol,Any}(kwargs), rec)
+function recipe_output(object; kwargs...)
+    return RecipesBase.apply_recipe(Dict{Symbol,Any}(kwargs), object)
 end
 
-@testset "plot recipe" begin
+@testset "plot recipe for recordings" begin
     # Sampled at 2 Hz. The medians are 2 and 20; the last sample of O2 is extreme.
     data = [1.0 10.0; 2.0 20.0; 3.0 900.0]
     rec = EEGRecording(data, [:O1, :O2], 2.0, [0, 1, 1])
@@ -74,5 +74,39 @@ end
         @test_throws ArgumentError(message) recipe_output(
             EEGRecording(zeros(3, 1), [:O1], 1.0, [0, 1])
         )
+    end
+end
+
+@testset "plot recipe for spectra" begin
+    freqs = [0.0, 10.0, 20.0, 30.0, 40.0, 50.0]
+    open = [1.0 7.0; 2.0 8.0; 3.0 9.0; 4.0 10.0; 5.0 11.0; 6.0 12.0]
+    spectra = EyeStateSpectra(freqs, [:O1, :O2], open, 100 .* open, 5, 4)
+
+    @testset "one panel per channel with a line per eye state" begin
+        series = recipe_output(spectra)
+        @test [s.plotattributes[:subplot] for s in series] == [1, 1, 2, 2]
+        @test [s.plotattributes[:title] for s in series] == ["O1", "O1", "O2", "O2"]
+        @test [s.plotattributes[:label] for s in series] == ["eyes open", "eyes closed", "", ""]
+        # All panels share their axes, so that the channels can be compared.
+        @test all(s.plotattributes[:link] == :all for s in series)
+        # Only 10 to 40 Hz are shown by default.
+        @test all(s.args[1] == [10.0, 20.0, 30.0, 40.0] for s in series)
+        @test series[1].args[2] == [2.0, 3.0, 4.0, 5.0]
+        @test series[4].args[2] == [800.0, 900.0, 1000.0, 1100.0]
+    end
+
+    @testset "the caller can override the defaults" begin
+        series = recipe_output(spectra; freq_range=(20, 30), yscale=:identity)
+        @test all(s.args[1] == [20.0, 30.0] for s in series)
+        @test all(s.plotattributes[:yscale] == :identity for s in series)
+    end
+
+    @testset "invalid frequency range $freq_range" for freq_range in (
+        (0, 40), (11, 19), (30, 20), (NaN, 40)
+    )
+        message =
+            "expected a frequency range above 0 Hz that contains at least two of the " *
+            "spectrum's frequencies, found $freq_range"
+        @test_throws ArgumentError(message) recipe_output(spectra; freq_range)
     end
 end

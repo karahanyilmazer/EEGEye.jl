@@ -5,7 +5,8 @@ CurrentModule = EEGEye
 # Getting started
 
 This page installs EEGEye.jl, loads the EEG Eye State dataset, shows what a recording
-contains, computes its basic statistics and plots it.
+contains, computes its basic statistics, plots it, repairs its glitches and compares the
+spectra with open and closed eyes.
 
 ## Installation
 
@@ -105,7 +106,8 @@ summary = dataset_summary(rec)
 
 In several channels the standard deviation (`std`) is far larger than the median absolute
 deviation (`mad`), and the maximum is far above the median. The recording contains a few
-extreme samples, which have to be handled before any further analysis.
+extreme samples, which have to be [repaired](@ref "Repairing glitches") before any further
+analysis.
 
 The numbers are also available as fields, for example the counts and the statistics of
 the first channel:
@@ -176,6 +178,69 @@ plot(rec)
 
 Plots.jl may warn that PlotlyBase is missing; the plot works without it. `gr()` switches
 back to the fixed images.
+
+## Repairing glitches
+
+[`find_glitches`](@ref) lists the samples at which at least one channel is more than 20
+median absolute deviations (MADs) away from its median:
+
+```@example getting_started
+find_glitches(rec)
+```
+
+These four samples look like transmission errors: each glitch lasts a single sample and hits
+nearly all channels. The threshold is the keyword argument `threshold`. In this
+recording the default lies just above the most extreme of the other samples, which is 18
+MADs away from the median, so lower values soon mark ordinary samples as well.
+
+[`repair_glitches`](@ref) returns a new recording in which the glitches are replaced by
+linear interpolation, in all channels:
+
+```@example getting_started
+repaired = repair_glitches(rec)
+rec.data[898:900, 1], repaired.data[898:900, 1]
+```
+
+## Comparing the spectra
+
+[`eye_state_spectra`](@ref) estimates how the power of each channel is distributed over the
+frequencies, separately for open and closed eyes. It averages the spectra of overlapping
+windows (Welch's method), and no window contains a change of the eye state:
+
+```@example getting_started
+spectra = eye_state_spectra(repaired)
+```
+
+Only segments of at least one window (2 seconds by default) are used. The keyword argument
+`window_length` changes that. `plot` draws one panel per channel:
+
+```@example getting_started
+plot(spectra)
+savefig("spectra.png"); nothing # hide
+```
+
+![The power spectra of the 14 channels with open and closed eyes](spectra.png)
+
+Closing the eyes usually makes the alpha rhythm (about 8 to 12 Hz) stronger, most of all at
+the back of the head. This recording does not show that. Some channels, such as O2, P8 and
+T8, have an alpha peak, but it is about as high with open as with closed eyes. This is the power between
+8 and 12 Hz at the occipital channels O1 and O2, in µV²:
+
+```@example getting_started
+alpha = 8 .<= spectra.freqs .<= 12
+occipital = findall(in((:O1, :O2)), spectra.channels)
+freq_step = spectra.freqs[2]
+alpha_open = sum(spectra.open[alpha, occipital]; dims=1) .* freq_step
+alpha_closed = sum(spectra.closed[alpha, occipital]; dims=1) .* freq_step
+(open=round.(alpha_open; digits=1), closed=round.(alpha_closed; digits=1))
+```
+
+The recording is short and comes from one person, so this says little about other
+recordings. It does mean that alpha power alone is unlikely to tell the two eye states
+apart here.
+
+Without the repair, the glitches hide the spectra: a single extreme sample has the same
+power at every frequency.
 
 ## Validation
 
