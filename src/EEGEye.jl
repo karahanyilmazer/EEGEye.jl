@@ -1,12 +1,14 @@
 module EEGEye
 
 using DataDeps: DataDep, register, unpack, @datadep_str
+using RecipesBase: @recipe, @series
 using Statistics: mean, median, std
 
 include("types.jl")
 include("validation.jl")
 include("io.jl")
 include("stats.jl")
+include("plotting.jl")
 
 export EEGRecording, EMOTIV_CHANNELS, EMOTIV_SAMPLE_RATE, EYES_OPEN, EYES_CLOSED
 export validate_recording

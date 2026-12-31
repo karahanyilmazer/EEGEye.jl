@@ -16,13 +16,14 @@ every sample is labelled `0` (eyes open) or `1` (eyes closed).
 
 ## Status
 
-The package currently downloads, reads and validates the dataset and computes basic
-statistics. Preprocessing, feature extraction, classification and evaluation are planned
-for the next versions.
+The package currently downloads, reads and validates the dataset, computes basic
+statistics and plots the recording. Preprocessing, feature extraction, classification and
+evaluation are planned for the next versions.
 
 ## Where to go next
 
-- [Getting started](@ref) installs the package, then loads and describes the dataset.
+- [Getting started](@ref) installs the package, then loads, describes and plots the
+  dataset.
 - The [API reference](@ref) lists every exported name with its documentation.
 - [Acknowledgements](@ref) credits the dataset, the packages and the tools used.
 

@@ -1,6 +1,7 @@
 [deps]
 Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
 EEGEye = "964a8d33-aa84-48eb-825a-cb0752b6ae72"
+Plots = "91a5bcdd-55d7-5caf-9e0b-520d859cae80"
 
 [sources]
 EEGEye = {path = ".."}
