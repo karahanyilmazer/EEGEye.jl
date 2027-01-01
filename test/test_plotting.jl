@@ -7,11 +7,11 @@ using Test
 # `freq_range` are the only keyword arguments that belong to our recipes.
 RecipesBase.is_key_supported(key::Symbol) = key ∉ (:spacing, :freq_range)
 
-# What Plots.jl receives for `plot(object; kwargs...)`: one entry per group of lines or
+# What Plots.jl receives for `plot(objects...; kwargs...)`: one entry per group of lines or
 # shapes, each with its data (`args`) and its settings (`plotattributes`). This tests the
 # recipe without loading Plots.jl.
-function recipe_output(object; kwargs...)
-    return RecipesBase.apply_recipe(Dict{Symbol,Any}(kwargs), object)
+function recipe_output(objects...; kwargs...)
+    return RecipesBase.apply_recipe(Dict{Symbol,Any}(kwargs), objects...)
 end
 
 @testset "plot recipe for recordings" begin
@@ -74,6 +74,57 @@ end
         @test_throws ArgumentError(message) recipe_output(
             EEGRecording(zeros(3, 1), [:O1], 1.0, [0, 1])
         )
+    end
+end
+
+@testset "plot recipe for two versions of a recording" begin
+    # Sample 3 of O1 is replaced, O2 stays the same. The medians are 4 and 30.
+    data = [1.0 10.0; 2.0 20.0; 900.0 30.0; 4.0 40.0; 5.0 50.0]
+    before = EEGRecording(data, [:O1, :O2], 2.0, [0, 0, 1, 1, 1])
+    after = EEGRecording(
+        [1.0 10.0; 2.0 20.0; 3.0 30.0; 4.0 40.0; 5.0 50.0], [:O1, :O2], 2.0, [0, 0, 1, 1, 1]
+    )
+
+    @testset "only the changed samples and their neighbours are drawn twice" begin
+        original, _ = recipe_output(before, after; spacing=100)
+        times, stacked = original.args
+        @test times == [0.0, 0.5, 1.0, 1.5, 2.0]
+        # O1 is drawn around 100 and O2 would be around 0. `NaN` is not drawn.
+        @test isequal(stacked, [NaN NaN; 98.0 NaN; 996.0 NaN; 100.0 NaN; NaN NaN])
+        @test original.plotattributes[:label] == ["original, where it differs" ""]
+    end
+
+    @testset "a changed first and last sample" begin
+        flat = EEGRecording([1.0; 2.0; 3.0; 4.0; 5.0;;], [:O1], 1.0, zeros(Int, 5))
+        ends = EEGRecording([0.0; 2.0; 3.0; 4.0; 9.0;;], [:O1], 1.0, zeros(Int, 5))
+        original, _ = recipe_output(flat, ends; spacing=10)
+        @test isequal(vec(original.args[2]), [-2.0, -1.0, NaN, 1.0, 2.0])
+    end
+
+    @testset "the second version is drawn like a single recording" begin
+        _, repaired = recipe_output(before, after; spacing=100)
+        @test repaired.args === (after,)
+        @test repaired.plotattributes[:spacing] == 100
+    end
+
+    @testset "the recordings are not modified" begin
+        recipe_output(before, after)
+        @test before.data == data
+        @test after.data[:, 1] == 1:5
+    end
+
+    @testset "invalid input" begin
+        others = (
+            channels=EEGRecording(data, [:O1, :P7], 2.0, before.labels),
+            fs=EEGRecording(data, [:O1, :O2], 4.0, before.labels),
+            labels=EEGRecording(data, [:O1, :O2], 2.0, [0, 0, 0, 1, 1]),
+        )
+        for (field, other) in pairs(others)
+            message = "expected two versions of the same recording, found different `$field`"
+            @test_throws ArgumentError(message) recipe_output(before, other)
+        end
+        message = "expected a positive, finite spacing in µV, found 0"
+        @test_throws ArgumentError(message) recipe_output(before, after; spacing=0)
     end
 end
 

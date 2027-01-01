@@ -201,6 +201,27 @@ repaired = repair_glitches(rec)
 rec.data[898:900, 1], repaired.data[898:900, 1]
 ```
 
+To see what the repair changed, pass both versions to `plot`. It draws the second one as
+before, and the first one in red wherever the two differ:
+
+```@example getting_started
+plot(rec, repaired)
+savefig("repair.png"); nothing # hide
+```
+
+![The repaired recording, with the four glitches of the original in red](repair.png)
+
+Zoomed in on the first glitch, a large `spacing` keeps the glitches of the channels apart.
+The EEG itself is then nearly flat. In P7 and AF4 the glitch is so large that it still
+leaves the frame:
+
+```@example getting_started
+plot(rec, repaired; spacing=4000, xlims=(6.9, 7.1), linewidth=1.5, title="Sample 899")
+savefig("repair_detail.png"); nothing # hide
+```
+
+![The first glitch in each channel, and the interpolated signal](repair_detail.png)
+
 ## Comparing the spectra
 
 [`eye_state_spectra`](@ref) estimates how the power of each channel is distributed over the
