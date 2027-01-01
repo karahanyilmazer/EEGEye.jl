@@ -7,9 +7,7 @@ const DEFAULT_CHANNEL_SPACING = 150
 # `-->` sets a default that the caller of `plot` can override.
 @recipe function f(rec::EEGRecording; spacing=DEFAULT_CHANNEL_SPACING)
     check_contents(rec)
-    if !(isfinite(spacing) && spacing > 0)
-        throw(ArgumentError("expected a positive, finite spacing in µV, found $spacing"))
-    end
+    check_spacing(spacing)
     n_samples, n_channels = size(rec.data)
     baselines = channel_baselines(n_channels, spacing)
 
@@ -45,8 +43,70 @@ const DEFAULT_CHANNEL_SPACING = 150
     sample_times(rec), stack_channels(rec.data, baselines)
 end
 
+# Plot recipe for two versions of a recording: `plot(rec, repair_glitches(rec))` draws the
+# second one as above and, behind it, the first one in red wherever the two differ.
+@recipe function f(
+    before::EEGRecording, after::EEGRecording; spacing=DEFAULT_CHANNEL_SPACING
+)
+    check_contents(before)
+    check_contents(after)
+    check_same_layout(before, after)
+    check_spacing(spacing)
+    stacked = stack_channels(
+        before.data, channel_baselines(length(before.channels), spacing)
+    )
+    stacked[.!near_changes(before.data, after.data)] .= NaN
+
+    @series begin
+        seriestype := :path
+        seriescolor := :red
+        linewidth --> 1
+        # One legend entry for all channels.
+        label := ["original, where it differs" fill("", 1, size(stacked, 2) - 1)]
+        sample_times(before), stacked
+    end
+    # Plots.jl draws this series with the recipe for a single recording.
+    @series begin
+        spacing := spacing
+        (after,)
+    end
+end
+
+# Two recordings can only be drawn on top of each other if they have the same axes and the
+# same eye states.
+function check_same_layout(before, after)
+    for field in (:channels, :fs, :labels)
+        if getfield(before, field) != getfield(after, field)
+            throw(
+                ArgumentError(
+                    "expected two versions of the same recording, found different `$field`"
+                ),
+            )
+        end
+    end
+    return nothing
+end
+
+# Which values of the samples × channels matrix `before` differ from those of `after`,
+# including the samples just before and after them, so that a single changed sample is drawn
+# as a line.
+function near_changes(before, after)
+    changed = before .!= after
+    near = copy(changed)
+    near[begin:(end - 1), :] .|= changed[(begin + 1):end, :]
+    near[(begin + 1):end, :] .|= changed[begin:(end - 1), :]
+    return near
+end
+
 # Time of each sample in seconds; the first sample is at 0.
 sample_times(rec) = (0:(length(rec.labels) - 1)) ./ rec.fs
+
+function check_spacing(spacing)
+    if !(isfinite(spacing) && spacing > 0)
+        throw(ArgumentError("expected a positive, finite spacing in µV, found $spacing"))
+    end
+    return nothing
+end
 
 # Height at which each channel is drawn. The first channel is at the top, the last at 0.
 channel_baselines(n_channels, spacing) = spacing .* ((n_channels - 1):-1:0)
